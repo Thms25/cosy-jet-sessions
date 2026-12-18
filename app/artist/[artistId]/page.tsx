@@ -105,15 +105,22 @@ export default async function Artist({ params }: ArtistPageProps) {
     })),
   }
 
+  // The next session in the Discover order (wraps around)
+  const artists = (await getArtists()).filter(a => a.videos?.length)
+  const index = artists.findIndex(a => a.id === artistId)
+  const nextArtist = index === -1 ? null : artists[(index + 1) % artists.length]
+  const next =
+    nextArtist && nextArtist.id !== artistId
+      ? { id: nextArtist.id, name: nextArtist.name, image: nextArtist.image }
+      : null
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="p-4 md:p-12 lg:p-16 2xl:px-48">
-        <ArtistView artist={artistData} />
-      </div>
+      <ArtistView artist={{ ...artistData, id: artistId }} next={next} />
     </>
   )
 }

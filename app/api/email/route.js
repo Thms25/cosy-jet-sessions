@@ -1,52 +1,66 @@
 const postmark = require('postmark')
 
+// ----------------------------------------------------------------------
+
+function buildEmail(body) {
+  const { type, name, email } = body
+
+  // Contact page: a question or a partnership inquiry
+  if (type === 'question' || type === 'partnership') {
+    const isPartnership = type === 'partnership'
+    const lines = [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      isPartnership && body.company ? `Brand / company: ${body.company}` : null,
+      '',
+      body.message,
+    ].filter(line => line !== null)
+
+    return {
+      Subject: isPartnership
+        ? `Partnership inquiry from ${name}${body.company ? ` (${body.company})` : ''}`
+        : `New message from ${name}`,
+      TextBody: lines.join('\n'),
+      ReplyTo: email,
+    }
+  }
+
+  // Session application (form currently hidden)
+  const {
+    tel, bio, music_genre, live, motivation, news, instagram, youtube,
+    tiktok, spotify, collab, engagement, calendar, period, other,
+  } = body
+
+  return {
+    Subject: `${name} applied for a session!`,
+    TextBody: `Artist name: \n${name}\n\nEmail: \n${email}\n\nPhone: \n${tel}\n\nMusic genre: \n${music_genre}\n\nBio: \n${bio}\n\nLive Performance: \n${live}\n\nMotivations and Intentions: \n${motivation}\n\nUpcoming news: \n${news}\n\nInstagram: \n${instagram}\n\nYouTube: \n${youtube}\n\nTikTok:\n${tiktok}\n\nSpotify: \n${spotify}\n\nWilling to collab on Instagram: \n${collab}\n\nWilling to engage with audience: \n${engagement}\n\nWilling to keep calendar week for sessions: \n${calendar}\n\nPreferred dates to share the videos: \n${period}\n\nAdded comments: \n${other}\n\n`,
+    ReplyTo: email,
+  }
+}
+
 export async function POST(request) {
   try {
-    const {
-      name,
-      email,
-      tel,
-      bio,
-      music_genre,
-      live,
-      motivation,
-      news,
-      instagram,
-      youtube,
-      tiktok,
-      spotify,
-      collab,
-      engagement,
-      calendar,
-      period,
-      other,
-    } = await request.json()
+    const body = await request.json()
+
+    if (!body?.name || !body?.email) {
+      return new Response('Missing name or email', { status: 400 })
+    }
+    if ((body.type === 'question' || body.type === 'partnership') && !body.message) {
+      return new Response('Missing message', { status: 400 })
+    }
 
     const client = new postmark.ServerClient(process.env.EMAIL_KEY)
 
-    const message = `Artist name: \n${name}\n\nEmail: \n${email}\n\nPhone: \n${tel}\n\nMusic genre: \n${music_genre}\n\nBio: \n${bio}\n\nLive Performance: \n${live}\n\nMotivations and Intentions: \n${motivation}\n\nUpcoming news: \n${news}\n\nInstagram: \n${instagram}\n\nYoutube: \n${youtube}\n\nTiktok:\n${tiktok}\n\nSpotify: \n${spotify}\n\nWilling to collab on insta: \n${collab}\n\nWilling to engage with audience: \n${engagement}\n\nWilling to keep calendar week for sessions: \n${calendar}\n\nPrefered dates to shre the videos: \n${period}\n\nAdded comments: \n${other}\n\n`
-
-    let content = {
-      From: process.env.CJS_EMAIL, // sender email address
-      To: process.env.CJS_EMAIL, // your email address
-      Subject: `${name} applied for a sessions !`,
-      TextBody: message,
+    await client.sendEmail({
+      From: process.env.CJS_EMAIL,
+      To: process.env.CJS_EMAIL,
       MessageStream: 'outbound',
-    }
-
-    client.sendEmail(content)
-
-    // console.log('Email sent!')
-
-    return new Response('Email sent!', {
-      headers: { 'Content-Type': 'application.json' },
-      status: 200,
+      ...buildEmail(body),
     })
+
+    return Response.json({ ok: true })
   } catch (error) {
     console.error(error)
-    return new Response('Email sending failed!', {
-      headers: { 'Content-Type': 'application.json' },
-      status: 500,
-    })
+    return Response.json({ ok: false }, { status: 500 })
   }
 }

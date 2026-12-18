@@ -3,115 +3,92 @@
 // Hooks
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { useWindowSize } from '@/hooks/useWindowSize'
 
 // Components
 import YoutubeVideo from '@/components/videos/YoutubeVideo'
-import { Reveal } from '../animations/Reveal'
 
 // --------------------------------------------------------
 
-export default function VideoAccordeon({ videos }) {
+// YouTube descriptions carry channel boilerplate ("Don't forget to like…",
+// links, hashtags, the weekly schedule). Keep only the paragraphs that talk
+// about the artist and the song.
+const BOILERPLATE =
+  /welcome to cosy jet|don'?t forget|like & share|subscribe|go-to source|join us every|follow (us|the artist)|https?:\/\/|www\.|bit\.ly|⇒|discover all|credits|performed by|written by|produced by|#\w|@\w|instagram|tiktok|spotify|stream /i
+
+export function sessionNotes(description = '') {
+  return description
+    .split(/\n\s*\n/)
+    .map(p => p.replace(/\s*\n\s*/g, ' ').trim())
+    .filter(p => p.length > 40 && !BOILERPLATE.test(p))
+    .slice(0, 2)
+}
+
+const label = (title: string) =>
+  /cover by|\(cover|cover\)/i.test(title) || title.includes('(')
+    ? 'Cover'
+    : 'Original'
+
+export default function VideoAccordeon({ videos, artistName = '' }) {
   const [selected, setSelected] = useState(0)
-  const { width } = useWindowSize()
-
-  const isSmall = width < 768
-  const isMedium = width < 1024
-  const isLarge = width < 1280
+  const video = videos[selected]
+  const notes = sessionNotes(video?.description)
 
   return (
-    <section className="px-4">
-      <Tabs selected={selected} setSelected={setSelected} videos={videos} />
-      <div className="">
-        <AnimatePresence mode="wait">
-          {videos.map((video, index) => {
-            return selected === index ? (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                key={index}
-                className="w-full px-2 md:px-2"
-              >
-                <YoutubeVideo
-                  videoId={video.id}
-                  height={isSmall ? 300 : isMedium ? 440 : isLarge ? 360 : 440}
-                  iframeClassName="artistPageVideo"
+    <section>
+      {videos.length > 1 && (
+        <div className="flex gap-6 mb-5" role="tablist">
+          {videos.map((v, index) => (
+            <button
+              key={v.id}
+              role="tab"
+              aria-selected={selected === index}
+              onClick={() => setSelected(index)}
+              className={`relative pb-1.5 font-subtitle text-sm tracking-wide transition-colors ${
+                selected === index
+                  ? 'text-cjsBrown'
+                  : 'text-cjsBrown/50 hover:text-cjsBrown'
+              }`}
+            >
+              {label(v.title)}
+              {selected === index && (
+                <motion.span
+                  layoutId="artist-video-tab"
+                  className="absolute bottom-0 left-0 right-0 h-px bg-cjsBrown"
                 />
-              </motion.div>
-            ) : undefined
-          })}
-        </AnimatePresence>
-        <AnimatePresence mode="wait">
-          {videos.map((video, index) => {
-            return selected === index ? (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                key={index}
-                className="text-left p-4 h-[360px] overflow-y-scroll hide-scrollbar"
-              >
-                <Reveal dly={0.1} initX={0} initY={0} duration={1}>
-                  {/* <h4 className="text-lg w-1/2 text-left">{video.title}</h4> */}
-                  {video.description.split('\n').map((line, index) => (
-                    <p key={index} className="text-sm font-caption">
-                      {line === '' ? <br /> : line}
-                    </p>
-                  ))}
-                </Reveal>
-              </motion.div>
-            ) : undefined
-          })}
-        </AnimatePresence>
-      </div>
-    </section>
-  )
-}
-
-const Tabs = ({ selected, setSelected, videos }) => {
-  return (
-    <div className="w-fit flex py-2">
-      {videos.map((video, index) => {
-        return (
-          <Tab
-            key={index}
-            setSelected={setSelected}
-            selected={selected === index}
-            title={video.title}
-            tabNum={index}
-          />
-        )
-      })}
-    </div>
-  )
-}
-
-const Tab = ({ selected, title, setSelected, tabNum }) => {
-  return (
-    <div className="group relative w-full md:w-fit m-2">
-      <button
-        onClick={() => setSelected(tabNum)}
-        className="relative z-0 flex w-full transition-colors md:flex-col mb-1"
-      >
-        <span
-          className={`max-w-full text-start text-lg font-caption tracking-wider transition-colors ${
-            selected
-              ? 'text-cjsBrown'
-              : 'text-cjsPink group-hover:text-cjsBrown'
-          }`}
-        >
-          {title.match(/over by (.*?)\)/) || title.includes('(')
-            ? 'Cover'
-            : 'Original'}
-        </span>
-      </button>
-      {selected && (
-        <motion.span
-          layoutId="horizontal-slide-feature-slider"
-          className="absolute bottom-0 left-0 right-0 h-0.5 bg-cjsBrown"
-        />
+              )}
+            </button>
+          ))}
+        </div>
       )}
-    </div>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={video.id}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+        >
+          <div className="artist-video">
+            <YoutubeVideo videoId={video.id} height="100%" />
+          </div>
+
+          <div className="artist-notes">
+            <h2 className="artist-notes__title">{video.title.split('|')[0].trim()}</h2>
+            {notes.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+            <a
+              className="artist-notes__link"
+              href={`https://www.youtube.com/watch?v=${video.id}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Watch {artistName ? `${artistName}'s session` : 'the session'} on YouTube
+            </a>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </section>
   )
 }

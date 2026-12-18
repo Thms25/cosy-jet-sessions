@@ -6,9 +6,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: 'weekly', priority: 1 },
     { url: `${SITE_URL}/discover`, changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${SITE_URL}/contact/apply`, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${SITE_URL}/contact/partnership`, changeFrequency: 'yearly', priority: 0.4 },
-    { url: `${SITE_URL}/contact/message`, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${SITE_URL}/contact`, changeFrequency: 'yearly', priority: 0.6 },
   ]
 
   let artistRoutes: MetadataRoute.Sitemap = []

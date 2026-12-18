@@ -1,58 +1,32 @@
-'use client'
-
-// section
+// Components
+import Image from 'next/image'
 import ContactForm from './contact-form'
 
-// Hooks
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+// ----------------------------------------------------------------------
 
 export default function ContactView() {
-  const tabs = [
-    {
-      text: 'Just a question',
-      content: <ContactForm />,
-    },
-    {
-      text: 'Apply for a session',
-      content: <div>Apply for a session</div>,
-    },
-    {
-      text: 'Sponsorship & Partnership',
-      content: <div>Sponsorship & Partnership</div>,
-    },
-  ]
-  const [tab, setTab] = useState(0)
-
   return (
-    <section className="p-4 lg:p-8">
-      <div className="px-4 py-14 flex items-center flex-wrap gap-2">
-        {tabs.map((t, i) => (
-          <div className="group relative w-full md:w-fit m-2" key={i}>
-            <button
-              onClick={() => setTab(i)}
-              className="relative z-0 flex w-full transition-colors md:flex-col mb-1"
-            >
-              <span
-                className={`max-w-full text-start text-sm font-main tracking-wider transition-colors ${
-                  tab === i
-                    ? 'text-cjsBrown'
-                    : 'text-cjsPink group-hover:text-cjsBrown'
-                }`}
-              >
-                {t.text}
-              </span>
-            </button>
-            {tab === i && (
-              <motion.span
-                layoutId="horizontal-slide-feature-slider"
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-cjsBrown"
-              />
-            )}
-          </div>
-        ))}
+    <section className="contact-page">
+      <div className="contact-card">
+        <div className="contact-photo">
+          <Image
+            priority
+            src="/images/lights.png"
+            alt="Warm filament light bulbs glowing in the Cosy Jet Sessions studio"
+            fill
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+
+        <div className="contact-panel">
+          <p className="contact-eyebrow">Contact</p>
+          <h1 className="font-title text-cjsWhite text-[clamp(2rem,3vw,2.75rem)] leading-[1.05] mb-6">
+            Write to us
+          </h1>
+          <ContactForm />
+        </div>
       </div>
-      <div className="p-12">{tabs[tab].content}</div>
     </section>
   )
 }
