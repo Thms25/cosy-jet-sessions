@@ -3,6 +3,7 @@ import { HomeBanner } from '@/components/Banners/HomeBanner'
 import { Reveal } from '@/components/animations/Reveal'
 // import CanvasHome from '@/components/CanvasHome'
 import SmoothCarousel from '@/components/caroussels/SmoothCarousel'
+import { WhoWeAre } from '@/components/who-we-are'
 
 // Utils
 import { popularVideos } from '@/utils/data/videoData'
@@ -29,9 +30,9 @@ export default function Homeview({ content }: HomeViewProps) {
           </h1>
         </Reveal>
         <Reveal dly={0.6} duration={1} initS={0.9}>
-          <h1 className="text-md md:text-lg w-1/2 mx-auto font-title mt-8 tracking-wider">
+          <p className="text-md md:text-lg w-1/2 mx-auto font-title mt-8 tracking-wider">
             {content.description}
-          </h1>
+          </p>
         </Reveal>
       </div>
 
@@ -40,6 +41,8 @@ export default function Homeview({ content }: HomeViewProps) {
           <SmoothCarousel slides={popularVideos} />
         </Reveal>
       </div>
+
+      <WhoWeAre />
     </section>
   )
 }

@@ -9,7 +9,7 @@ import { Link as ScrollLink } from 'react-scroll'
 import MediaModal from '@/components/media-modal'
 // import Image from 'next/image'
 
-// Asstes
+// Assets
 import { arrowDown } from '@/utils/data/svgData'
 import { cjsTextSvg } from '@/public/assets/svg/cjs_text_svg'
 

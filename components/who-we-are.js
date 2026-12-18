@@ -10,11 +10,13 @@ export const WhoWeAre = () => {
       <TextParallaxContent
         imgUrl="/images/decor.png"
         subheading="Cosy Jet Sessions"
-        heading="Selected With Care"
+        heading="We love discovering artists"
       >
         <TextContent
           title="Welcome to Cosy Jet Sessions"
-          content="lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+          content={
+            'Cosy Jet Sessions was born out of a passionate desire to celebrate music in its most intimate form. Picture a vintage-inspired oasis in the heart of Brussels, where the warm glow of dimmed lights dances across the room and melodies linger in the air.\nIt all began with a belief in the power of simplicity: in an era of grand stages and elaborate productions, we wanted a return to the basics, where an artist\'s voice and an acoustic guitar are enough to create magic.'
+          }
         />
       </TextParallaxContent>
 
@@ -23,7 +25,12 @@ export const WhoWeAre = () => {
         subheading="Modern Vintage"
         heading="The best of both worlds"
       >
-        <TextContent />
+        <TextContent
+          title="A sanctuary for artists"
+          content={
+            'More than a media, Cosy Jet Sessions is a space where musicians share their artistry in a setting that embraces them like an old friend. Our mission is to let emerging talents be discovered as they should: no elaborate productions, just raw talent ready to captivate an audience.\nAnd it\'s for you too, the listeners looking for an escape from the chaos of the world. Let Cosy Jet Sessions be your refuge and the place where you find your new favourite songs.'
+          }
+        />
       </TextParallaxContent>
     </div>
   )

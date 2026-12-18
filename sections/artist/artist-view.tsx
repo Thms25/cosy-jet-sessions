@@ -1,30 +1,52 @@
 'use client'
 
+import Link from 'next/link'
+
 import VideoAccordeon from '@/components/Accordeons/VideoAccordeon'
-import { Reveal } from '@/components/animations/Reveal'
 import SpotifyPlayer from '@/components/spotify/spotify-player'
+import { ArtistHero } from '@/components/artist/artist-hero'
+import { ArtistPhoto } from '@/components/artist/artist-photo'
 
-export default function ArtistView({ artist }) {
+type NextArtist = { id: string; name: string; image?: string } | null
+
+export default function ArtistView({ artist, next }: { artist: any; next: NextArtist }) {
+  const image = artist.image || artist.videos?.[0]?.image
+
   return (
-    <div>
-      <Reveal initY={50} initX={0}>
-        <h1 className="text-8xl font-subtitle my-10 tracking-wider">
-          {artist.name}
-        </h1>
-      </Reveal>
-      <div className="lg:flex justify-between mx-auto lg:mx-12 sm:px-2 md:px-4 lg:px-8">
-        <div className="w-full lg:w-2/3 2xl:w-1/2 mx-auto">
-          <VideoAccordeon videos={artist.videos} />
-        </div>
+    <div className="artist-page">
+      <ArtistHero id={artist.id} name={artist.name} image={image} />
 
-        <div className="mt-4  w-full lg:w-1/3 2xl:w-1/2 mx-auto px-4">
-          <h4 className="text-xl font-subtitle mb-4">
-            {artist.name} on Spotify
-          </h4>
-          <SpotifyPlayer artist={artist} />
-          {/* <SpotifyLogin /> */}
-        </div>
+      <div className="artist-body">
+          <div className="artist-body__main">
+            <VideoAccordeon videos={artist.videos} artistName={artist.name} />
+          </div>
+
+          {artist.spotify_id && (
+            <aside className="artist-body__side">
+              <div className="artist-listen">
+                <p className="artist-eyebrow">Listen</p>
+                <h2 className="artist-listen__title">{artist.name} on Spotify</h2>
+                <SpotifyPlayer artist={artist} />
+              </div>
+            </aside>
+          )}
       </div>
+
+      {next && (
+        <Link
+          href={`/artist/${next.id}`}
+          className="artist-next"
+        >
+          <div className="artist-next__text">
+            <p className="artist-eyebrow">Next session</p>
+              <p className="artist-next__name">{next.name}</p>
+            </div>
+            <div className="artist-next__photo">
+              <ArtistPhoto src={next.image} alt="" />
+            </div>
+          <span className="artist-next__arrow" aria-hidden>→</span>
+        </Link>
+      )}
     </div>
   )
 }

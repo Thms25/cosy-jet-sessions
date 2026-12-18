@@ -1,110 +1,245 @@
 'use client'
 
-import { sendEmail } from '@/utils/fetchUtils/EmailFetchUtils'
-// Animate
-import { motion } from 'framer-motion'
-
-// Components
-import Image from 'next/image'
-
 // Hooks
-import { useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+
+// Utils
+import { sendEmail } from '@/utils/fetchUtils/EmailFetchUtils'
+
+// ----------------------------------------------------------------------
+
+type Topic = 'question' | 'partnership'
+type Status = 'idle' | 'sending' | 'sent' | 'error'
+
+const TOPICS: { value: Topic; label: string }[] = [
+  { value: 'question', label: 'A question' },
+  { value: 'partnership', label: 'Partnership & sponsorship' },
+]
+
+const CONTACT_EMAIL = 'contact@cosyjetsessions.com'
+
+const EMPTY = { name: '', email: '', company: '', message: '' }
 
 export default function ContactForm() {
-  const handleSubmit = async data => {
+  const [topic, setTopic] = useState<Topic>('question')
+  const [data, setData] = useState(EMPTY)
+  const [errors, setErrors] = useState<Partial<typeof EMPTY>>({})
+  const [status, setStatus] = useState<Status>('idle')
+
+  // Old links (/contact/partnership) land here with ?topic=partnership
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get('topic')
+    if (param === 'partnership') setTopic('partnership')
+  }, [])
+
+  const update = (field: keyof typeof EMPTY) => e => {
+    setData({ ...data, [field]: e.target.value })
+    if (errors[field]) setErrors({ ...errors, [field]: undefined })
+  }
+
+  const validate = () => {
+    const next: Partial<typeof EMPTY> = {}
+    if (!data.name.trim()) next.name = 'Tell us your name.'
+    if (!/^\S+@\S+\.\S+$/.test(data.email.trim()))
+      next.email = 'We need a valid email to reply to you.'
+    if (data.message.trim().length < 10)
+      next.message = 'Write a few more words so we can help.'
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!validate()) return
+    setStatus('sending')
     try {
-      await sendEmail(data)
+      const res = await sendEmail({ type: topic, ...data })
+      if (!res.ok) throw new Error(`Status ${res.status}`)
+      setStatus('sent')
     } catch (error) {
       console.error(error)
+      setStatus('error')
     }
   }
+
+  if (status === 'sent') {
+    return (
+      <div className="contact-sent" role="status">
+        <span className="contact-sent__glow" aria-hidden />
+        <h2 className="font-title text-cjsWhite text-[2rem] leading-tight">
+          Thank you, {data.name.split(' ')[0]}.
+        </h2>
+        <p className="mt-3 text-cjsWhite/75 font-main text-md max-w-sm">
+          Your message is on its way. We&apos;ll reply to{' '}
+          <span className="text-cjsWhite">{data.email}</span> as soon as we
+          can.
+        </p>
+        <button
+          type="button"
+          className="contact-btn contact-btn--ghost mt-8"
+          onClick={() => {
+            setData(EMPTY)
+            setStatus('idle')
+          }}
+        >
+          Write another message
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <div className="w-full md:w-2/3 mx-auto shadow-lg flex rounded-lg overflow-hidden">
-      <Form
-        onSubmit={handleSubmit}
-        className="p-8 w-full md:w-1/2 text-cjsWhite transition-colors duration-[750ms] bg-cjsBrown"
-      />
-      <Image
-        priority
-        className="w-1/2 hidden md:block object-cover"
-        src="/images/lights.png"
-        alt="cjs-lights"
-        width={366}
-        height={603}
-      />
-    </div>
+    <form onSubmit={handleSubmit} noValidate className="contact-form">
+      <fieldset className="mb-5">
+        <legend className="sr-only">What is it about?</legend>
+        <div className="flex flex-wrap gap-2">
+          {TOPICS.map(t => (
+            <label key={t.value} className="contact-chip">
+              <input
+                type="radio"
+                name="topic"
+                value={t.value}
+                checked={topic === t.value}
+                onChange={() => setTopic(t.value)}
+              />
+              <span>{t.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="grid gap-4 sm:gap-5 sm:grid-cols-2">
+        <Field
+          label="Your name"
+          error={errors.name}
+          input={props => (
+            <input
+              {...props}
+              type="text"
+              autoComplete="name"
+              value={data.name}
+              onChange={update('name')}
+            />
+          )}
+        />
+        <Field
+          label="Your email"
+          error={errors.email}
+          input={props => (
+            <input
+              {...props}
+              type="email"
+              autoComplete="email"
+              value={data.email}
+              onChange={update('email')}
+            />
+          )}
+        />
+      </div>
+
+      {topic === 'partnership' && (
+        <div className="mt-4">
+          <Field
+            label="Brand or company"
+            optional
+            input={props => (
+              <input
+                {...props}
+                type="text"
+                autoComplete="organization"
+                value={data.company}
+                onChange={update('company')}
+              />
+            )}
+          />
+        </div>
+      )}
+
+      <div className="mt-4">
+        <Field
+          label="Your message"
+          error={errors.message}
+          input={props => (
+            <textarea
+              {...props}
+              rows={topic === 'partnership' ? 3 : 4}
+              placeholder={
+                topic === 'partnership'
+                  ? 'Tell us about your brand and what you have in mind'
+                  : 'Ask us anything'
+              }
+              value={data.message}
+              onChange={update('message')}
+            />
+          )}
+        />
+      </div>
+
+      {status === 'error' && (
+        <p role="alert" className="mt-4 text-sm text-[#f3b58f] font-main">
+          Your message couldn&apos;t be sent. Try again, or write to us at{' '}
+          <a className="contact-link" href={`mailto:${CONTACT_EMAIL}`}>
+            {CONTACT_EMAIL}
+          </a>
+          .
+        </p>
+      )}
+
+      <div className="mt-6 flex flex-col-reverse sm:flex-row sm:items-center gap-5 sm:justify-between">
+        <p className="text-sm text-cjsWhite/60 font-main">
+          Prefer email?{' '}
+          <a className="contact-link" href={`mailto:${CONTACT_EMAIL}`}>
+            {CONTACT_EMAIL}
+          </a>
+        </p>
+        <button
+          type="submit"
+          className="contact-btn"
+          disabled={status === 'sending'}
+        >
+          {status === 'sending' ? 'Sending…' : 'Send message'}
+        </button>
+      </div>
+    </form>
   )
 }
 
-const Form = ({ className, onSubmit }) => {
-  const [formData, setFormData] = useState({
-    name: '',
-    message: '',
-    email: '',
-  })
+// ----------------------------------------------------------------------
+
+type FieldProps = {
+  label: string
+  error?: string
+  optional?: boolean
+  input: (props: {
+    id: string
+    name: string
+    className: string
+    'aria-invalid': boolean
+    'aria-describedby'?: string
+  }) => React.ReactNode
+}
+
+function Field({ label, error, optional, input }: FieldProps) {
+  const id = useId()
+  const errorId = `${id}-error`
   return (
-    <form
-      onSubmit={e => {
-        e.preventDefault()
-        onSubmit(formData)
-        alert("Thanks for your message! We'll be in touch soon.")
-      }}
-      className={`${className} text-left`}
-    >
-      <h3 className="text-lg font-bold mb-6 text-center">Leave us a message</h3>
-
-      {/* Name input */}
-      <div className="mb-6">
-        <p className="text-md mb-2">Hi 👋! My name is...</p>
-        <input
-          required
-          value={formData.name}
-          onChange={e => setFormData({ ...formData, name: e.target.value })}
-          type="text"
-          placeholder="Your name..."
-          className={` bg-cjsPink text-xs placeholder-white/70 p-2 rounded-md w-full focus:outline-0`}
-        />
-      </div>
-
-      {/* Mail input */}
-      <div className="mb-6">
-        <p className="text-md mb-2">My email is...</p>
-        <input
-          required
-          value={formData.email}
-          onChange={e => setFormData({ ...formData, email: e.target.value })}
-          type="text"
-          placeholder="Your email..."
-          className={` bg-cjsPink text-xs placeholder-white/70 p-2 rounded-md w-full focus:outline-0`}
-        />
-      </div>
-
-      {/* Message */}
-      <div className="mb-6">
-        <p className="text-md mb-2">Your message...</p>
-        <textarea
-          value={formData.message}
-          onChange={e => setFormData({ ...formData, message: e.target.value })}
-          placeholder="Feel free to ask any questions"
-          className={`bg-cjsPink text-xs min-h-[150px] resize-none placeholder-cjsWhite p-2 rounded-md w-full focus:outline-0`}
-        />
-      </div>
-
-      {/* Submit */}
-      <div>
-        <motion.button
-          whileHover={{
-            scale: 1.01,
-          }}
-          whileTap={{
-            scale: 0.95,
-          }}
-          type="submit"
-          className={`bg-cjsPink hover:bg-cjsWhite hover:text-cjsBrown transition-colors duration-300 text-md text-center rounded-lg w-full py-2 font-semibold`}
-        >
-          Submit
-        </motion.button>
-      </div>
-    </form>
+    <div>
+      <label htmlFor={id} className="contact-label">
+        {label}
+        {optional && <span className="text-cjsWhite/45"> (optional)</span>}
+      </label>
+      {input({
+        id,
+        name: label,
+        className: 'contact-input',
+        'aria-invalid': !!error,
+        'aria-describedby': error ? errorId : undefined,
+      })}
+      {error && (
+        <p id={errorId} className="mt-2 text-sm text-[#f3b58f] font-main">
+          {error}
+        </p>
+      )}
+    </div>
   )
 }

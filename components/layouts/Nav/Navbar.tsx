@@ -10,7 +10,6 @@ import NavDropdown from './NavDropdown'
 import { usePathname } from 'next/navigation'
 
 import { useWindowSize } from '../../../hooks/useWindowSize'
-import ContactDropdown from './ContactDropdown'
 
 // Auth
 // import { signIn, signOut, useSession } from 'next-auth/react'
@@ -19,31 +18,12 @@ import ContactDropdown from './ContactDropdown'
 
 const navItems = [
   {
-    title: 'About',
-    link: '/about',
-  },
-  {
     title: 'Discover',
     link: '/discover',
   },
   {
     title: 'Contact',
     link: '/contact',
-    component: ContactDropdown,
-    children: [
-      {
-        title: 'Apply for a session',
-        link: '/contact/apply',
-      },
-      {
-        title: 'Sponsorship & Partnership',
-        link: '/contact/partnership',
-      },
-      {
-        title: 'Just a quick question',
-        link: '/contact/message',
-      },
-    ],
   },
 ]
 
@@ -64,7 +44,7 @@ export default function Navbar() {
           <Image
             priority
             src={smallScreen ? '/images/cjsLogo.png' : '/images/cjsText.png'}
-            alt="cjs_logo_home_link"
+            alt="Cosy Jet Sessions home"
             className=""
             width={smallScreen ? 40 : 190}
             height={40}
@@ -83,19 +63,15 @@ export default function Navbar() {
         >
           {navItems.map(item => (
             <li className="px-3 lg:px-4 2xl:px-6" key={item.title}>
-              {item.component ? (
-                <item.component />
-              ) : (
-                <Link
-                  aria-disabled={pathname === item.link}
-                  href={item.link}
-                  className={`font-secondary text-md tracking-wide hover:text-cjsBrown transition duration-250 drop-shadow-sm ${
-                    pathname === item.link ? 'text-cjsBrown' : 'text-cjsPink'
-                  }`}
-                >
-                  {item.title}
-                </Link>
-              )}
+              <Link
+                aria-disabled={pathname === item.link}
+                href={item.link}
+                className={`font-secondary text-md tracking-wide hover:text-cjsBrown transition duration-250 drop-shadow-sm ${
+                  pathname === item.link ? 'text-cjsBrown' : 'text-cjsPink'
+                }`}
+              >
+                {item.title}
+              </Link>
             </li>
           ))}
         </motion.ul>

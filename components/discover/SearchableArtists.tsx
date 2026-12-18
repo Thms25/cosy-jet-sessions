@@ -1,129 +1,98 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { format } from 'date-fns'
 import styles from '@/styles/discover.module.scss'
-import { Reveal } from '@/components/animations/Reveal'
+import { ArtistPhoto } from '@/components/artist/artist-photo'
 
 interface Artist {
   id: string
   name: string
   image?: string
+  perf_date?: string
+  videos?: unknown[]
 }
 
-interface SearchableArtistsProps {
-  artists: Artist[]
+const sessionDate = (date?: string) => {
+  const d = date ? new Date(date) : null
+  return d && !isNaN(d.getTime()) ? format(d, 'MMMM yyyy') : null
 }
 
-export function SearchableArtists({ artists }: SearchableArtistsProps) {
+export function SearchableArtists({ artists }: { artists: Artist[] }) {
   const [searchTerm, setSearchTerm] = useState('')
 
-  const filteredArtists = artists.filter(artist =>
-    artist.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
+  // Some artists exist twice in the database: show each name once
+  const unique = useMemo(() => {
+    const seen = new Set<string>()
+    return artists.filter(a => {
+      const key = a.name?.trim().toLowerCase()
+      if (!key || seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  }, [artists])
+
+  const query = searchTerm.trim().toLowerCase()
+  const filtered = unique.filter(a => a.name.toLowerCase().includes(query))
 
   return (
-    <>
-      {/* Search Section */}
-      <div className={styles.searchSection}>
-        <Reveal initY={20} dly={0.3} duration={0.7}>
-          <div className={styles.searchContainer}>
-            <svg
-              className={styles.searchIcon}
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-              />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search for an artist..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className={styles.searchInput}
-            />
-            {searchTerm && (
-              <button
-                onClick={() => setSearchTerm('')}
-                className={styles.clearButton}
-                aria-label="Clear search"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={2}
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            )}
-          </div>
-        </Reveal>
-        {searchTerm && (
-          <Reveal initY={10} dly={0.1} duration={0.5}>
-            <p className={styles.searchResults}>
-              {filteredArtists.length === 0
-                ? 'No artists found'
-                : `Found ${filteredArtists.length} ${
-                    filteredArtists.length === 1 ? 'artist' : 'artists'
-                  }`}
-            </p>
-          </Reveal>
-        )}
-      </div>
+    <div className={styles.discover}>
+      <header className={styles.header}>
+        <div>
+          <h1 className={styles.title}>Discover artists</h1>
+          <p className={styles.lede}>
+            {unique.length} artists, each filmed live in our Brussels studio.
+          </p>
+        </div>
 
-      {/* Artists Grid */}
-      <div className="grid p-4 md:p-12 gap-2 lg:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-        {filteredArtists.length === 0 ? (
-          <div className={styles.noResults}>
-            <p>No artists match your search</p>
-          </div>
-        ) : (
-          filteredArtists.map((artist, index) => {
-            return (
-              <Reveal
-                key={artist.id}
-                initY={20}
-                dly={0.05 * Math.min(index, 8)}
-                duration={0.6}
-                initS={0.95}
-              >
-                <div className={styles.artistCard}>
-                  <Link href={`/artist/${artist.id}`}>
-                    <div className={styles.backgroundDiv}>
-                      <h3 className="">{artist.name}</h3>
-                      {artist.image && (
-                        <Image
-                          priority={index < 4}
-                          src={artist.image}
-                          alt={`${artist.name}_thumbnail`}
-                          width={480}
-                          height={360}
-                          className={styles.backgroundImage}
-                        />
-                      )}
-                    </div>
-                  </Link>
-                </div>
-              </Reveal>
-            )
-          })
-        )}
+        <label className={styles.search}>
+          <span className="sr-only">Search for an artist</span>
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}>
+            <path strokeLinecap="round" d="M21 21l-5.2-5.2M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Search an artist"
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+          />
+        </label>
+      </header>
+
+      {filtered.length === 0 ? (
+        <p className={styles.empty}>No artist matches “{searchTerm}”.</p>
+      ) : (
+        <ul className={styles.grid}>
+          {filtered.map((artist, i) => (
+            <li key={artist.id}>
+              <ArtistCard artist={artist} priority={i < 3} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function ArtistCard({ artist, priority }: { artist: Artist; priority?: boolean }) {
+  const date = sessionDate(artist.perf_date)
+  return (
+    <Link
+      href={`/artist/${artist.id}`}
+      className={styles.card}
+    >
+        <div className={styles.photo}>
+          <ArtistPhoto
+            src={artist.image}
+            alt={`${artist.name} live at Cosy Jet Sessions`}
+            priority={priority}
+          />
+        </div>
+      <div className={styles.caption}>
+          <h2 className={styles.name}>{artist.name}</h2>
+          {date && <p className={styles.date}>{date}</p>}
       </div>
-    </>
+    </Link>
   )
 }

@@ -1,10 +1,13 @@
 // Utils
-import { getArtist } from '@/utils/fetchUtils/ArtistFetchUtils'
+import { getArtist, getArtists } from '@/utils/fetchUtils/ArtistFetchUtils'
+import { SITE_NAME, SITE_URL } from '@/utils/seo/site'
 
 // Components
 import ArtistView from '@/sections/artist/artist-view'
-import { Suspense } from 'react'
-import Loading from '@/app/loading'
+import { notFound } from 'next/navigation'
+
+// Types
+import type { Metadata } from 'next'
 
 // --------------------------------------------------------
 
@@ -28,25 +31,51 @@ interface Artist {
   }[]
 }
 
-export async function generateMetadata({ params }: ArtistPageProps) {
+// Prerender every known artist at build time; new artists render on demand
+export async function generateStaticParams() {
+  const artists = await getArtists()
+  return artists
+    .filter(artist => artist.videos?.length)
+    .map(artist => ({ artistId: artist.id }))
+}
+
+export async function generateMetadata({
+  params,
+}: ArtistPageProps): Promise<Metadata> {
   const { artistId } = await params
-  const artistData = (await getArtist(artistId)) as Artist
-  if (!artistData) {
+  const artist = (await getArtist(artistId)) as Artist
+
+  if (!artist?.name) {
     return {
-      title: 'CJS - Artist Not Found',
-      description: 'Artist not found',
+      title: 'Artist Not Found',
+      robots: { index: false, follow: true },
     }
   }
-  const artist: Artist = {
-    name: artistData.name || '',
-    perf_date: artistData.perf_date || '',
-    image: artistData.image || '',
-    spotify_id: artistData.spotify_id || '',
-    videos: artistData.videos || [],
-  }
+
+  const title = `${artist.name} – Live Acoustic Session`
+  const description = `Watch ${artist.name}'s intimate acoustic live session${
+    artist.videos?.length > 1 ? 's' : ''
+  } recorded at ${SITE_NAME} in Brussels, and listen to ${artist.name} on Spotify.`
+  const image = artist.image || artist.videos?.[0]?.image
+  const url = `/artist/${artistId}`
+
   return {
-    title: `CJS - ${artist.name}`,
-    description: `Check out ${artist.name} on CJS`,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'profile',
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      url,
+      images: image ? [{ url: image, alt: artist.name }] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      images: image ? [image] : undefined,
+    },
   }
 }
 
@@ -54,13 +83,44 @@ export default async function Artist({ params }: ArtistPageProps) {
   const { artistId } = await params
   const artistData = (await getArtist(artistId)) as Artist
 
-  if (!artistData || !artistData.videos.length) return null
+  if (!artistData?.name || !artistData.videos?.length) notFound()
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'MusicGroup',
+    name: artistData.name,
+    url: `${SITE_URL}/artist/${artistId}`,
+    image: artistData.image || undefined,
+    sameAs: artistData.spotify_id
+      ? [`https://open.spotify.com/artist/${artistData.spotify_id}`]
+      : undefined,
+    subjectOf: artistData.videos.map(video => ({
+      '@type': 'VideoObject',
+      name: video.title,
+      description: video.description || `${artistData.name} live at ${SITE_NAME}`,
+      thumbnailUrl: video.image,
+      uploadDate: video.publishedAt,
+      embedUrl: `https://www.youtube.com/embed/${video.id}`,
+      contentUrl: `https://www.youtube.com/watch?v=${video.id}`,
+    })),
+  }
+
+  // The next session in the Discover order (wraps around)
+  const artists = (await getArtists()).filter(a => a.videos?.length)
+  const index = artists.findIndex(a => a.id === artistId)
+  const nextArtist = index === -1 ? null : artists[(index + 1) % artists.length]
+  const next =
+    nextArtist && nextArtist.id !== artistId
+      ? { id: nextArtist.id, name: nextArtist.name, image: nextArtist.image }
+      : null
 
   return (
-    <Suspense fallback={<Loading />}>
-      <div className="p-4 md:p-12 lg:p-16 2xl:px-48">
-        <ArtistView artist={artistData} />
-      </div>
-    </Suspense>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <ArtistView artist={{ ...artistData, id: artistId }} next={next} />
+    </>
   )
 }

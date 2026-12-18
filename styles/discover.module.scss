@@ -1,198 +1,213 @@
-.banner {
-  position: relative;
-  width: 100%;
-  padding: 4rem 2rem;
-  overflow: hidden;
+// Discover: quiet header and an airy grid of sharp photos, no artist above another
 
-  @media screen and (max-width: 768px) {
-    padding: 3rem 1.5rem;
+.discover {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 120px 20px 120px;
+  text-align: left;
+
+  @media (min-width: 768px) {
+    padding: 160px 40px 160px;
   }
 }
 
-.bannerContent {
-  max-width: 1200px;
-  margin: 0 auto;
-  text-align: center;
-  position: relative;
-  z-index: 1;
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin-bottom: 56px;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 72px;
+  }
 }
 
-.bannerTitle {
+.title {
   font-family: 'DM Serif Display', serif;
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  color: var(--cjsBrown);
-  margin-bottom: 1rem;
   font-weight: 400;
-  letter-spacing: 0.02em;
-}
-
-.bannerSubtitle {
-  font-family: 'Lato', sans-serif;
-  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
   color: var(--cjsBrown);
-  opacity: 0.8;
-  max-width: 600px;
-  margin: 0 auto 2rem;
-  line-height: 1.6;
-  font-weight: 300;
 }
 
-.bannerDecor {
-  width: 80px;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--cjsPink), var(--cjsYellow), transparent);
-  margin: 0 auto;
-  border-radius: 2px;
+.lede {
+  margin-top: 16px;
+  font-family: 'Lato', sans-serif;
+  font-size: 1.0625rem;
+  color: rgba(var(--cjsBrownRGB), 0.7);
 }
 
-.searchSection {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 2rem 1rem;
-
-  @media screen and (max-width: 768px) {
-    padding: 1.5rem 1rem 0.5rem;
-  }
-}
-
-.searchContainer {
-  position: relative;
-  max-width: 600px;
-  margin: 0 auto;
+.search {
   display: flex;
   align-items: center;
-}
-
-.searchIcon {
-  position: absolute;
-  left: 1.25rem;
-  width: 20px;
-  height: 20px;
-  color: var(--cjsBrown);
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-.searchInput {
+  gap: 10px;
   width: 100%;
-  padding: 1rem 1rem 1rem 3.5rem;
-  font-size: 1rem;
-  font-family: 'Lato', sans-serif;
-  color: var(--cjsBrown);
-  background-color: rgba(var(--cjsWhiteRGB), 0.8);
-  border: 2px solid rgba(var(--cjsBrownRGB), 0.2);
-  border-radius: 50px;
-  outline: none;
-  transition: all 0.3s ease;
+  max-width: 300px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(var(--cjsBrownRGB), 0.25);
+  color: rgba(var(--cjsBrownRGB), 0.6);
+  transition: border-color 0.25s, color 0.25s;
 
-  &::placeholder {
-    color: var(--cjsBrown);
-    opacity: 0.5;
-  }
-
-  &:focus {
-    border-color: var(--cjsPink);
-    background-color: rgba(var(--cjsWhiteRGB), 1);
-    box-shadow: 0 4px 12px rgba(var(--cjsPinkRGB), 0.15);
-  }
-
+  &:focus-within,
   &:hover {
-    border-color: rgba(var(--cjsBrownRGB), 0.3);
+    border-color: var(--cjsBrown);
+    color: var(--cjsBrown);
   }
-}
-
-.clearButton {
-  position: absolute;
-  right: 1rem;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgba(var(--cjsBrownRGB), 0.1);
-  border: none;
-  border-radius: 50%;
-  color: var(--cjsBrown);
-  cursor: pointer;
-  transition: all 0.2s ease;
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
+    flex: none;
   }
 
-  &:hover {
-    background-color: rgba(var(--cjsBrownRGB), 0.2);
-    transform: scale(1.1);
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
-}
-
-.searchResults {
-  text-align: center;
-  margin-top: 1rem;
-  font-size: 0.95rem;
-  color: var(--cjsBrown);
-  opacity: 0.7;
-  font-weight: 300;
-}
-
-.noResults {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 3rem 1rem;
-  color: var(--cjsBrown);
-  opacity: 0.6;
-  font-size: 1.1rem;
-}
-
-.artistCard {
-  a {
+  input {
+    flex: 1;
+    min-height: 32px;
+    background: transparent;
+    border: 0;
+    outline: none;
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
     color: var(--cjsBrown);
-    box-shadow: 0 0 2px var(--cjsBrown);
-    border-radius: 6px;
+
+    &::placeholder {
+      color: rgba(var(--cjsBrownRGB), 0.45);
+    }
+    &::-webkit-search-cancel-button {
+      filter: sepia(1) saturate(2) hue-rotate(-10deg);
+    }
   }
 }
 
-.backgroundDiv {
-  position: relative;
-  width: 100%;
-  height: 260px;
+.grid {
   display: grid;
-  place-items: center;
+  grid-template-columns: 1fr;
+  gap: 48px 28px;
 
-  &:hover {
-    .backgroundImage {
-      filter: blur(0);
-    }
-    h3 {
-      opacity: 0;
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 64px 32px;
+  }
+}
+
+.card {
+  display: block;
+  color: var(--cjsBrown);
+
+  &:focus-visible {
+    outline: none;
+
+    .photo {
+      box-shadow: 0 0 0 3px var(--cjsWhite), 0 0 0 5px var(--cjsBrown);
     }
   }
+}
 
-  .backgroundImage {
-    border-radius: 16px;
-    object-fit: cover;
-    object-position: center;
+.photo {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #2a1b13;
+  box-shadow: 0 18px 36px -24px rgba(31, 20, 14, 0.55);
+  transition: box-shadow 0.8s ease;
+
+  // At rest the room is dimmed…
+  img {
+    filter: brightness(0.86) saturate(0.85);
+    transition: filter 0.9s ease;
+  }
+
+  // …the channel watermark sits under a warm shade…
+  &::after {
+    content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    transition: 0.2s;
-    filter: blur(4px);
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(31, 20, 14, 0.82) 0%,
+      rgba(31, 20, 14, 0.45) 32%,
+      transparent 62%
+    );
+    pointer-events: none;
   }
 
-  h3 {
+  // …and on hover the lights come up, like a bulb warming from above
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
     z-index: 1;
-    position: absolute;
-    font-size: 24px;
-    color: var(--cjsWhite);
-    opacity: 0.9;
-    transition: 0.3s;
+    background: radial-gradient(
+      70% 60% at 50% -10%,
+      rgba(255, 196, 128, 0.38),
+      rgba(255, 170, 90, 0.12) 45%,
+      transparent 75%
+    );
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 1.1s ease;
+    pointer-events: none;
   }
+
+  .card:hover &,
+  .card:focus-visible & {
+    box-shadow: 0 22px 44px -22px rgba(177, 88, 45, 0.45);
+
+    img {
+      filter: brightness(1.02) saturate(1.05);
+    }
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .photo img,
+  .photo::before {
+    transition: none;
+  }
+}
+
+.caption {
+  padding-top: 16px;
+}
+
+.name {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  // Lets the morph carry the name at its own size
+  width: fit-content;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.4s ease;
+
+  .card:hover & {
+    background-size: 100% 1px;
+  }
+}
+
+.date {
+  margin-top: 4px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: rgba(var(--cjsBrownRGB), 0.55);
+}
+
+.empty {
+  padding: 80px 0;
+  font-family: 'Lato', sans-serif;
+  font-size: 1.0625rem;
+  color: rgba(var(--cjsBrownRGB), 0.6);
 }
