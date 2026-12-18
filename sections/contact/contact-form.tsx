@@ -28,7 +28,7 @@ export default function ContactForm() {
         priority
         className="w-1/2 hidden md:block object-cover"
         src="/images/lights.png"
-        alt="cjs-lights"
+        alt=""
         width={366}
         height={603}
       />

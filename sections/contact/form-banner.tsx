@@ -20,9 +20,9 @@ export default function FromBanner({ images, content }: FromBannerProps) {
     <div>
       <section className="w-full px-8 py-12 grid grid-cols-1 md:grid-cols-2 items-center gap-8 max-w-6xl mx-auto">
         <div>
-          <h3 className="text-3xl md:text-5xl font-semibold font-subtitle tracking-wide">
+          <h1 className="text-3xl md:text-5xl font-semibold font-subtitle tracking-wide">
             {content.apply_title}
-          </h3>
+          </h1>
           <p className="md:text-lg text-cjsPink font-caption  my-2">
             {content.apply_subtitle}
           </p>

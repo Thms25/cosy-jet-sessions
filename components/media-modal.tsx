@@ -59,7 +59,7 @@ export default function MediaModal({ handleClose }: MediaModalProps) {
         exit="exit"
       >
         <div className="w-full">
-          <h1 className="text-lg tracking-wider">FOLLOW US HERE</h1>
+          <p className="text-lg tracking-wider">FOLLOW US HERE</p>
           <div className="w-6 h-6 mx-auto my-8 animate-bounce">{arrowDown}</div>
           <ul onClick={handleClose} className="flex justify-evenly w-full">
             {mediaLinks.map(media => (

@@ -7,7 +7,7 @@ export default function Loading() {
         priority
         className="opacity-30 m-auto animate-pulse p-12 object-contain"
         src="/images/cjsIcon.png"
-        alt="cjs-banner"
+        alt="Cosy Jet Sessions"
         width={334}
         height={335}
       />

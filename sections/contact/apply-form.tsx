@@ -70,7 +70,7 @@ export default function ApplyForm({ content }: ApplyFormProps) {
           priority
           className="w-1/2 hidden md:block object-cover"
           src="/images/lights.png"
-          alt="cjs-lights"
+          alt=""
           width={366}
           height={603}
         />
@@ -347,7 +347,7 @@ function StepTwo({ setStep, data, submitData }) {
         <textarea
           value={formData.news}
           onChange={e => setFormData({ ...formData, news: e.target.value })}
-          placeholder="What's coming up ?"
+          placeholder="What's coming up?"
           className={`bg-cjsPink text-xs min-h-[150px] resize-none placeholder-cjsWhite p-2 rounded-md w-full focus:outline-0`}
         />
       </div>
@@ -400,7 +400,7 @@ function StepThree({ setStep, data, submitData }) {
   return (
     <div>
       <h3 className="text-lg font-bold mb-6 text-center">
-        Step 3: Social Medias
+        Step 3: Social Media
       </h3>
 
       {/* Instagram */}
@@ -420,7 +420,7 @@ function StepThree({ setStep, data, submitData }) {
 
       {/* Youtube */}
       <div className="mb-6">
-        <p className="text-md mb-2">Youtube</p>
+        <p className="text-md mb-2">YouTube</p>
         <input
           required
           value={formData.youtube}
@@ -511,7 +511,7 @@ function StepFour({ setStep, data, submitData }) {
       {/* collab */}
       <div className="mb-6">
         <p className="text-md mb-2">
-          We ask the artist to do collab posts on instagram
+          We ask the artist to make collab posts with us on Instagram
         </p>
         <div className="flex items-center mb-6 bg-cjsPink p-2 rounded-lg">
           <input
@@ -522,7 +522,7 @@ function StepFour({ setStep, data, submitData }) {
             className="form-checkbox h-5 w-5 text-cjsWhite bg-cjsWhite"
           />
           <label className="ml-2 text-md text-cjsWhite">
-            I accept to collaborate on instagram posts
+            I agree to collaborate on Instagram posts
           </label>
         </div>
       </div>
@@ -530,8 +530,8 @@ function StepFour({ setStep, data, submitData }) {
       {/* engagement */}
       <div className="mb-6">
         <p className="text-md mb-2">
-          We need the artist to communicate on their social medias and engage
-          with audience (comments)
+          We need the artist to communicate on their social media and engage
+          with the audience (comments)
         </p>
         <div className="flex items-center mb-6 bg-cjsPink p-2 rounded-lg">
           <input
@@ -544,7 +544,7 @@ function StepFour({ setStep, data, submitData }) {
             className="form-checkbox h-5 w-5 text-cjsWhite bg-cjsWhite"
           />
           <label className="ml-2 text-md text-cjsWhite">
-            I accept to collaborate on instagram posts
+            I agree to engage with the audience on my social media
           </label>
         </div>
       </div>
@@ -566,7 +566,7 @@ function StepFour({ setStep, data, submitData }) {
             className="form-checkbox h-5 w-5 text-cjsWhite bg-cjsWhite"
           />
           <label className="ml-2 text-md text-cjsWhite">
-            I accept tokeep my calendar for cosy room
+            I agree to dedicate a week of my calendar to the session
           </label>
         </div>
       </div>
@@ -619,25 +619,25 @@ function StepFive({ setStep, data, submitData }) {
   return (
     <div>
       <h3 className="text-lg font-bold mb-6 text-center">
-        Step 4: Last Details
+        Step 5: Last Details
       </h3>
 
       {/* Period input */}
       <div className="mb-6">
-        <p className="text-md mb-2">Ideal Date periods to share the videos</p>
+        <p className="text-md mb-2">Ideal period to release the videos</p>
         <input
           required
           value={formData.period}
           onChange={e => setFormData({ ...formData, period: e.target.value })}
           type="text"
-          placeholder="Your name..."
+          placeholder="e.g. March – April"
           className={` bg-cjsPink text-xs placeholder-white/70 p-2 rounded-md w-full focus:outline-0`}
         />
       </div>
 
       {/* Other */}
       <div className="mb-6">
-        <p className="text-md mb-2">Something to add ?</p>
+        <p className="text-md mb-2">Anything to add?</p>
         <textarea
           required
           value={formData.other}
@@ -672,7 +672,7 @@ function StepFive({ setStep, data, submitData }) {
           }}
           className={`bg-cjsPink hover:bg-cjsWhite hover:text-cjsBrown transition-colors duration-300 text-md text-center rounded-lg w-full py-2 font-semibold`}
         >
-          Complete Application !
+          Complete Application!
         </motion.button>
       </div>
     </div>
@@ -684,10 +684,10 @@ function StepFinish({ setStep }) {
   return (
     <div>
       <h1 className="text-xl font-semibold font-subtitle my-6 text-center">
-        Thanks a lot for taking the time to fill out the form ! 😊
+        Thanks a lot for taking the time to fill out the form! 😊
       </h1>
       <h4 className="text-sm font-subtitle text-center">
-        We will read every answer carefully and get back to you asap !
+        We will read every answer carefully and get back to you ASAP!
       </h4>
 
       {/* Submit */}

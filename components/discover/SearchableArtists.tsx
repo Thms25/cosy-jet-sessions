@@ -110,7 +110,7 @@ export function SearchableArtists({ artists }: SearchableArtistsProps) {
                         <Image
                           priority={index < 4}
                           src={artist.image}
-                          alt={`${artist.name}_thumbnail`}
+                          alt={`${artist.name} live at Cosy Jet Sessions`}
                           width={480}
                           height={360}
                           className={styles.backgroundImage}

@@ -2,6 +2,7 @@
 
 module.exports = {
   cacheComponents: true,
+  partialPrefetching: true,
   images: {
     remotePatterns: [
       {
@@ -24,4 +25,11 @@ module.exports = {
     },
   },
   devIndicators: false,
+  async redirects() {
+    return [
+      // /artist was a duplicate of /discover: consolidate to a single URL
+      { source: '/artist', destination: '/discover', permanent: true },
+      { source: '/about', destination: '/', permanent: true },
+    ]
+  },
 }

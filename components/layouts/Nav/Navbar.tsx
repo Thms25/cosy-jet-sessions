@@ -19,10 +19,6 @@ import ContactDropdown from './ContactDropdown'
 
 const navItems = [
   {
-    title: 'About',
-    link: '/about',
-  },
-  {
     title: 'Discover',
     link: '/discover',
   },
@@ -64,7 +60,7 @@ export default function Navbar() {
           <Image
             priority
             src={smallScreen ? '/images/cjsLogo.png' : '/images/cjsText.png'}
-            alt="cjs_logo_home_link"
+            alt="Cosy Jet Sessions home"
             className=""
             width={smallScreen ? 40 : 190}
             height={40}
