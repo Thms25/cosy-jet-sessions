@@ -1,11 +1,10 @@
 'use client'
 
-import { useMemo, useState, ViewTransition } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { format } from 'date-fns'
 import styles from '@/styles/discover.module.scss'
 import { ArtistPhoto } from '@/components/artist/artist-photo'
-import { morphOn, setPendingArtist } from '@/utils/artist-transition'
 
 interface Artist {
   id: string
@@ -81,13 +80,8 @@ function ArtistCard({ artist, priority }: { artist: Artist; priority?: boolean }
   return (
     <Link
       href={`/artist/${artist.id}`}
-      transitionTypes={['nav-forward']}
-      onClick={() =>
-        setPendingArtist({ id: artist.id, name: artist.name, image: artist.image })
-      }
       className={styles.card}
     >
-      <ViewTransition name={`artist-image-${artist.id}`} share={morphOn('morph-photo')} default="none">
         <div className={styles.photo}>
           <ArtistPhoto
             src={artist.image}
@@ -95,12 +89,9 @@ function ArtistCard({ artist, priority }: { artist: Artist; priority?: boolean }
             priority={priority}
           />
         </div>
-      </ViewTransition>
       <div className={styles.caption}>
-        <ViewTransition name={`artist-name-${artist.id}`} share={morphOn('morph')} default="none">
           <h2 className={styles.name}>{artist.name}</h2>
-        </ViewTransition>
-        {date && <p className={styles.date}>{date}</p>}
+          {date && <p className={styles.date}>{date}</p>}
       </div>
     </Link>
   )
